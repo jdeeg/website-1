@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8">
+<meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>Justin's Cool Analytics</title>
+<style>
+  @import url('https://fonts.googleapis.com/css2?family=Inter:wght@400;500;600;700;800&family=JetBrains+Mono:wght@400;500;700&display=swap');
+  :root{--bg:#050505;--tile:#0d0d0d;--tile-hover:#161616;--border:#1f1f1f;--text:#f2f2f2;--muted:#6b6b6b;--accent:#c9a227;--accent-dim:#8a7320;--green:#3a7d44;--red:#9c3a3a;}
+  *{box-sizing:border-box;margin:0;padding:0;}
+  body{font-family:'Inter',sans-serif;background:var(--bg);color:var(--text);min-height:100vh;}
+  #login{position:fixed;inset:0;background:var(--bg);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2rem;z-index:1000;}
+  .login-mark{font-weight:800;font-size:1.75rem;letter-spacing:-0.02em;text-align:center;line-height:1.15;}
+  .login-mark .sub{display:block;font-size:0.7rem;font-weight:500;letter-spacing:0.35em;color:var(--accent);margin-top:0.6rem;text-transform:uppercase;}
+  .login-box{background:var(--tile);border:1px solid var(--border);width:340px;padding:2.25rem;}
+  .login-box label{display:block;font-size:0.65rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:0.4rem;}
+  .login-box input{width:100%;background:#000;border:1px solid var(--border);padding:0.7rem 0.9rem;color:var(--text);font-family:inherit;font-size:0.9rem;margin-bottom:1.1rem;outline:none;transition:border-color .15s;}
+  .login-box input:focus{border-color:var(--accent);}
+  .login-btn{width:100%;background:var(--accent);color:#000;border:none;padding:0.8rem;font-family:'JetBrains Mono',monospace;font-weight:700;font-size:0.78rem;letter-spacing:0.1em;text-transform:uppercase;cursor:pointer;transition:background .15s;}
+  .login-btn:hover{background:#ddb52e;}
+  #app{display:none;}
+  header.bar{display:flex;align-items:center;justify-content:space-between;padding:1.1rem 2rem;border-bottom:1px solid var(--border);position:sticky;top:0;background:rgba(5,5,5,0.92);backdrop-filter:blur(8px);z-index:50;}
+  .bar-mark{font-weight:800;font-size:1rem;letter-spacing:-0.01em;}
+  .bar-mark .dot{color:var(--accent);}
+  .bar-right{display:flex;align-items:center;gap:1.25rem;font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--muted);}
+  .bar-right .live{color:var(--green);}
+  .back-btn{background:transparent;border:1px solid var(--border);color:var(--muted);font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;padding:0.45rem 0.9rem;cursor:pointer;text-transform:uppercase;transition:all .15s;display:none;}
+  .back-btn:hover{border-color:var(--accent);color:var(--accent);}
+  main{max-width:1180px;margin:0 auto;padding:2.5rem 2rem 4rem;}
+  .page-head{margin-bottom:2rem;}
+  .page-head h1{font-size:1.4rem;font-weight:700;letter-spacing:-0.01em;}
+  .page-head .eyebrow{font-family:'JetBrains Mono',monospace;font-size:0.68rem;letter-spacing:0.18em;text-transform:uppercase;color:var(--accent);margin-bottom:0.5rem;}
+  .page-head p{color:var(--muted);font-size:0.85rem;margin-top:0.3rem;}
+  .tile-grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(230px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);}
+  .tile{background:var(--tile);aspect-ratio:1/1;padding:1.5rem;display:flex;flex-direction:column;justify-content:space-between;cursor:pointer;transition:background .18s;position:relative;overflow:hidden;}
+  .tile:hover{background:var(--tile-hover);}
+  .tile:hover .tile-arrow{color:var(--accent);transform:translateX(3px);}
+  .tile:focus-visible{outline:2px solid var(--accent);outline-offset:-2px;}
+  .tile-num{font-family:'JetBrains Mono',monospace;font-size:0.7rem;color:var(--muted);letter-spacing:0.1em;}
+  .tile-icon{font-size:1.6rem;opacity:0.85;}
+  .tile-body h3{font-size:1.05rem;font-weight:700;letter-spacing:-0.01em;margin-bottom:0.35rem;}
+  .tile-body p{font-size:0.76rem;color:var(--muted);line-height:1.45;}
+  .tile-foot{display:flex;align-items:center;justify-content:space-between;margin-top:1rem;}
+  .tile-stat{font-family:'JetBrains Mono',monospace;font-size:0.72rem;color:var(--accent);}
+  .tile-arrow{color:var(--muted);font-size:1.1rem;transition:all .18s;}
+  .tile-accent-line{position:absolute;left:0;top:0;bottom:0;width:2px;background:var(--accent);opacity:0;transition:opacity .18s;}
+  .tile:hover .tile-accent-line{opacity:1;}
+  .page{display:none;}
+  .page.active{display:block;}
+  .stat-grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(180px,1fr));gap:1px;background:var(--border);border:1px solid var(--border);margin-bottom:1px;}
+  .stat-box{background:var(--tile);padding:1.3rem 1.4rem;}
+  .stat-box .label{font-family:'JetBrains Mono',monospace;font-size:0.62rem;letter-spacing:0.12em;text-transform:uppercase;color:var(--muted);margin-bottom:0.5rem;}
+  .stat-box .value{font-family:'JetBrains Mono',monospace;font-size:1.5rem;font-weight:700;}
+  .stat-box .delta{font-size:0.72rem;margin-top:0.3rem;font-family:'JetBrains Mono',monospace;}
+  .up{color:var(--green);}.down{color:var(--red);}.gold{color:var(--accent);}
+  .panel{background:var(--tile);border:1px solid var(--border);padding:1.5rem;margin-top:1px;}
+  .panel-title{font-family:'JetBrains Mono',monospace;font-size:0.66rem;letter-spacing:0.14em;text-transform:uppercase;color:var(--muted);margin-bottom:1.1rem;display:flex;align-items:center;gap:0.5rem;}
+  .panel-title::before{content:'';width:6px;height:6px;background:var(--accent);display:inline-block;}
+  .two-col{display:grid;grid-template-columns:1fr 1fr;gap:1px;}
+  @media(max-width:760px){.two-col{grid-template-columns:1fr;}}
+  table{width:100%;border-collapse:collapse;font-size:0.8rem;}
+  th{text-align:left;padding:0.55rem 0.7rem;font-family:'JetBrains Mono',monospace;font-size:0.6rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);border-bottom:1px solid var(--border);font-weight:500;}
+  td{padding:0.6rem 0.7rem;border-bottom:1px solid #131313;}
+  tr:hover td{background:#111;}
+  .chip{font-family:'JetBrains Mono',monospace;font-size:0.64rem;padding:0.15rem 0.45rem;border:1px solid var(--border);color:var(--muted);}
+  .chip.g{color:var(--green);border-color:#1e3a24;}
+  .chip.gold{color:var(--accent);border-color:var(--accent-dim);}
+  .chip.r{color:var(--red);border-color:#3a1e1e;}
+  .controls{display:flex;gap:0.6rem;flex-wrap:wrap;margin-bottom:1.2rem;}
+  select,input[type=date],input[type=number]{background:#000;border:1px solid var(--border);color:var(--text);font-family:inherit;font-size:0.8rem;padding:0.45rem 0.7rem;outline:none;cursor:pointer;}
+  select:focus,input:focus{border-color:var(--accent);}
+  .btn{background:var(--accent);color:#000;border:none;padding:0.45rem 1.1rem;font-family:'JetBrains Mono',monospace;font-size:0.7rem;letter-spacing:0.08em;text-transform:uppercase;font-weight:700;cursor:pointer;}
+  .btn:hover{background:#ddb52e;}
+  .btn-ghost{background:transparent;border:1px solid var(--border);color:var(--muted);}
+  .btn-ghost:hover{border-color:var(--accent);color:var(--accent);}
+  .chart{background:#000;border:1px solid var(--border);height:200px;position:relative;}
+  .chart svg{position:absolute;inset:0;width:100%;height:100%;}
+  .legend{display:flex;gap:1rem;margin-top:0.5rem;font-family:'JetBrains Mono',monospace;font-size:0.68rem;}
+  .toast{position:fixed;bottom:1.5rem;right:1.5rem;background:var(--tile);border:1px solid var(--accent);color:var(--text);padding:0.85rem 1.3rem;font-size:0.82rem;z-index:9999;display:none;font-family:'JetBrains Mono',monospace;}
+</style>
+</head>
+<body>
+<div id="login">
+  <div class="login-mark">JUSTIN'S COOL ANALYTICS<span class="sub">Energy · Power · Trading</span></div>
+  <div class="login-box">
+    <label>Username</label><input type="text" id="user" value="justin">
+    <label>Password</label><input type="password" id="pass" value="">
+    <button class="login-btn" onclick="login()">Enter Terminal</button>
+  </div>
+  <div style="font-family:'JetBrains Mono',monospace;font-size:0.66rem;color:var(--muted);letter-spacing:0.1em">JUSTINSCOOLANALYTICS.COM</div>
+</div>
+<div id="app">
+  <header class="bar">
+    <div style="display:flex;align-items:center;gap:1.25rem">
+      <button class="back-btn" id="backBtn" onclick="goHome()">← All Tools</button>
+      <div class="bar-mark">JUSTIN'S COOL ANALYTICS<span class="dot"> ·</span></div>
+    </div>
+    <div class="bar-right"><span><span class="live">●</span> LIVE</span><span id="clock">--:--:--</span><span>JUSTIN</span></div>
+  </header>
+  <main>
+    <div class="page active" id="page-home">
+      <div class="page-head"><div class="eyebrow">Terminal · v2.4</div><h1>Dashboard</h1><p>Select a tool.</p></div>
+      <div class="tile-grid" id="tileGrid"></div>
+    </div>
+    <div class="page" id="page-renewables">
+      <div class="page-head"><div class="eyebrow">Forecasting</div><h1>Wind & Solar Forecaster</h1><p>Generation forecasts by ISO and node.</p></div>
+      <div class="controls"><select><option>ERCOT</option><option>MISO</option><option>PJM</option><option>SPP</option><option>CAISO</option></select><select><option>Wind</option><option>Solar</option><option>Both</option></select><select><option>Day-Ahead</option><option>Hour-Ahead</option><option>Real-Time</option></select><select><option>HUB_AVG</option><option>NORTH</option><option>SOUTH</option><option>WEST</option></select><button class="btn" onclick="toast('Forecast run complete')">Run</button></div>
+      <div class="stat-grid"><div class="stat-box"><div class="label">Forecast Gen</div><div class="value gold">14,822</div><div class="delta up">▲ 4.2%</div></div><div class="stat-box"><div class="label">Capacity Factor</div><div class="value">38.4%</div><div class="delta up">▲ above avg</div></div><div class="stat-box"><div class="label">Curtailment Risk</div><div class="value" style="font-size:1.1rem;padding-top:6px">MEDIUM</div><div class="delta down">3 nodes</div></div><div class="stat-box"><div class="label">Forecast MAE</div><div class="value">6.2%</div><div class="delta up">▼ improved</div></div></div>
+      <div class="panel"><div class="panel-title">Hourly Generation Forecast</div><div class="chart"><svg viewBox="0 0 400 200" preserveAspectRatio="none"><polyline points="0,150 40,110 80,80 120,65 160,80 200,60 240,55 280,65 320,60 360,70 400,65" fill="none" stroke="#c9a227" stroke-width="2"/><polyline points="0,160 40,125 80,95 120,80 160,95 200,75 240,70 280,80 320,75 360,85 400,80" fill="none" stroke="#c9a227" stroke-width="1" stroke-dasharray="4,3" opacity="0.45"/></svg></div><div class="legend"><span class="gold">— Forecast</span><span style="color:var(--muted)">-- P10/P90</span></div></div>
+      <div class="panel"><div class="panel-title">Node-Level Summary</div><table><thead><tr><th>Node</th><th>ISO</th><th>Type</th><th>Forecast MW</th><th>Actual MW</th><th>Error</th><th>Curtail</th></tr></thead><tbody><tr><td>WN_PANHANDLE</td><td><span class="chip gold">ERCOT</span></td><td>Wind</td><td>3,420</td><td>3,381</td><td class="up">1.1%</td><td>Low</td></tr><tr><td>SOUTH_WIND_1</td><td><span class="chip gold">ERCOT</span></td><td>Wind</td><td>2,108</td><td>1,980</td><td class="down">6.1%</td><td>High</td></tr><tr><td>MN_SOLAR_HUB</td><td><span class="chip">MISO</span></td><td>Solar</td><td>1,540</td><td>1,612</td><td class="up">4.7%</td><td>Low</td></tr><tr><td>SPP_WIND_N</td><td><span class="chip g">SPP</span></td><td>Wind</td><td>890</td><td>842</td><td class="down">5.4%</td><td>Med</td></tr></tbody></table></div>
+    </div>
+    <div class="page" id="page-options">
+      <div class="page-head"><div class="eyebrow">Hedging</div><h1>Options Back-Tester</h1><p>Build structures and back-test payoffs.</p></div>
+      <div class="two-col"><div class="panel" style="margin-top:0"><div class="panel-title">Structure Builder</div><div class="controls"><select onchange="toast(this.value+' loaded')"><option>Custom</option><option>Bull Call Spread</option><option>Collar</option><option>Straddle</option><option>Iron Condor</option><option>Physical HR Hedge</option></select><select><option>ERCOT HH</option><option>MISO Hub</option><option>SPP Hub</option><option>Henry Hub</option></select></div><div id="legs"></div><div style="display:flex;gap:0.5rem;margin-top:0.8rem"><button class="btn btn-ghost" onclick="addLeg()">+ Leg</button><button class="btn" onclick="toast('Back-test complete · 68% win')">Run Back-Test</button></div></div><div class="panel" style="margin-top:0"><div class="panel-title">Payoff Diagram</div><div class="chart" style="height:170px"><svg viewBox="0 0 360 170" preserveAspectRatio="none"><line x1="0" y1="85" x2="360" y2="85" stroke="#1f1f1f"/><line x1="180" y1="0" x2="180" y2="170" stroke="#1f1f1f"/><polyline points="0,85 130,85 180,85 230,58 280,30 360,30" fill="none" stroke="#c9a227" stroke-width="2"/></svg></div><div class="stat-grid" style="margin-top:1px;grid-template-columns:1fr 1fr 1fr"><div class="stat-box" style="padding:0.9rem"><div class="label">Max Gain</div><div class="value up" style="font-size:0.95rem">Unltd</div></div><div class="stat-box" style="padding:0.9rem"><div class="label">Max Loss</div><div class="value down" style="font-size:0.95rem">-$700</div></div><div class="stat-box" style="padding:0.9rem"><div class="label">B/E</div><div class="value" style="font-size:0.95rem">$45.00</div></div></div></div></div>
+      <div class="panel"><div class="panel-title">Back-Test · 24 Months</div><div class="chart" style="height:150px"><svg viewBox="0 0 400 150" preserveAspectRatio="none"><line x1="0" y1="120" x2="400" y2="120" stroke="#1f1f1f"/><polyline points="0,120 40,108 80,95 120,98 160,80 200,72 240,65 280,55 320,48 360,40 400,32" fill="none" stroke="#c9a227" stroke-width="2"/></svg></div><div class="stat-grid" style="margin-top:1px"><div class="stat-box"><div class="label">Avg Monthly PnL</div><div class="value up" style="font-size:1.1rem">+$18,420</div></div><div class="stat-box"><div class="label">Sharpe</div><div class="value" style="font-size:1.1rem">1.84</div></div><div class="stat-box"><div class="label">Win Rate</div><div class="value gold" style="font-size:1.1rem">68%</div></div><div class="stat-box"><div class="label">Max DD</div><div class="value down" style="font-size:1.1rem">-$42.1k</div></div></div></div>
+    </div>
+    <div class="page" id="page-oati">
+      <div class="page-head"><div class="eyebrow">Conversion</div><h1>OATI → YES Converter</h1><p>Convert OATI/WTAG files to YES Energy format.</p></div>
+      <div class="two-col"><div class="panel" style="margin-top:0"><div class="panel-title">Upload & Convert</div><div id="drop" onclick="dropFile()" style="background:#000;border:1px dashed var(--border);padding:2.5rem;text-align:center;cursor:pointer"><div style="font-size:1.6rem;margin-bottom:0.4rem">⊞</div><div style="font-size:0.82rem">Click to load OATI file</div><div style="font-size:0.68rem;color:var(--muted);margin-top:0.3rem;font-family:'JetBrains Mono',monospace">.XML · .CSV · .WTAG</div></div><div class="controls" style="margin-top:1.1rem;margin-bottom:0"><select><option>YES Energy CSV</option><option>YES JSON</option></select><select><option>Standard WTAG</option><option>E-Tag Plus</option></select><button class="btn" onclick="toast('Converted to YES format')">Convert</button></div></div><div class="panel" style="margin-top:0"><div class="panel-title">History</div><table><thead><tr><th>File</th><th>Date</th><th>Rows</th><th>Status</th></tr></thead><tbody><tr><td>OATI_Q4.xml</td><td>Jan 12</td><td>3,882</td><td><span class="chip g">Done</span></td></tr><tr><td>WTAG_DEC.csv</td><td>Dec 31</td><td>1,044</td><td><span class="chip g">Done</span></td></tr><tr><td>ETAG_NOV.xml</td><td>Nov 30</td><td>2,210</td><td><span class="chip gold">3 warn</span></td></tr><tr><td>OATI_OCT.xml</td><td>Oct 28</td><td>1,790</td><td><span class="chip g">Done</span></td></tr></tbody></table></div></div>
+    </div>
+    <div class="page" id="page-ice">
+      <div class="page-head"><div class="eyebrow">Markets</div><h1>ICE Dashboard</h1><p>Positions, PnL, and risk.</p></div>
+      <div class="stat-grid"><div class="stat-box"><div class="label">Open Positions</div><div class="value">24</div></div><div class="stat-box"><div class="label">Daily PnL</div><div class="value up" style="font-size:1.2rem">+$84,320</div></div><div class="stat-box"><div class="label">MTD PnL</div><div class="value up" style="font-size:1.2rem">+$312,100</div></div><div class="stat-box"><div class="label">VaR 95%</div><div class="value gold" style="font-size:1.2rem">$48,200</div></div></div>
+      <div class="panel"><div class="panel-title">Open Positions</div><table><thead><tr><th>Contract</th><th>Dir</th><th>Vol</th><th>Entry</th><th>Mark</th><th>PnL</th><th>Expiry</th></tr></thead><tbody><tr><td>ERCOT HH Power</td><td class="up">Long</td><td>500 MW</td><td>$44.20</td><td>$48.32</td><td class="up">+$20,600</td><td>Mar 25</td></tr><tr><td>MISO Hub Daily</td><td class="down">Short</td><td>200 MW</td><td>$43.10</td><td>$41.87</td><td class="up">+$2,460</td><td>Feb 28</td></tr><tr><td>Henry Hub Gas</td><td class="up">Long</td><td>5,000 MMBtu</td><td>$2.91</td><td>$2.87</td><td class="down">-$200</td><td>Mar 25</td></tr><tr><td>PJM Western</td><td class="down">Short</td><td>300 MW</td><td>$52.40</td><td>$50.10</td><td class="up">+$6,900</td><td>Apr 25</td></tr></tbody></table></div>
+    </div>
+    <div class="page" id="page-lmp">
+      <div class="page-head"><div class="eyebrow">Nodal</div><h1>Node LMP Explorer</h1><p>MISO · PJM · ERCOT · SPP — profiles, seasonality, DART, drivers, DPA.</p></div>
+      <div class="controls"><select><option>MISO</option><option>PJM</option><option>ERCOT</option><option>SPP</option></select><select><option>AMIL.CAIRO</option><option>CONS.MECS</option><option>ALTE.BURT</option></select><select><option>Summer</option><option>Winter</option><option>Spring</option><option>Fall</option></select><select><option>2025</option><option>2024</option><option>2023</option></select><button class="btn" onclick="toast('Node loaded')">Load</button></div>
+      <div class="two-col"><div class="panel" style="margin-top:0"><div class="panel-title">Hourly LMP Profile</div><div class="chart"><svg viewBox="0 0 400 200" preserveAspectRatio="none"><polyline points="0,160 50,145 100,155 133,130 167,90 200,65 233,70 267,100 300,140 350,155 400,155" fill="none" stroke="#c9a227" stroke-width="2"/><polyline points="0,165 50,152 100,165 133,145 167,105 200,80 233,85 267,115 300,155 350,162 400,162" fill="none" stroke="#6b6b6b" stroke-width="1.5" stroke-dasharray="4,3"/></svg></div><div class="legend"><span class="gold">— DA</span><span style="color:var(--muted)">-- RT</span></div></div><div class="panel" style="margin-top:0"><div class="panel-title">DART Spreads by Hour</div><div class="chart"><svg viewBox="0 0 400 200" preserveAspectRatio="none"><line x1="0" y1="100" x2="400" y2="100" stroke="#1f1f1f"/><polyline points="0,95 60,85 120,70 180,50 240,75 300,110 360,120 400,105" fill="none" stroke="#c9a227" stroke-width="2"/></svg></div></div></div>
+      <div class="panel"><div class="panel-title">Node Comparison</div><div class="tile-grid" style="grid-template-columns:repeat(auto-fill,minmax(150px,1fr))"><div class="stat-box"><div class="label">AMIL.CAIRO</div><div class="value gold" style="font-size:1.1rem">$47.84</div><div class="delta up">▲ 1.42</div></div><div class="stat-box"><div class="label">CONS.MECS</div><div class="value" style="font-size:1.1rem">$43.20</div><div class="delta down">▼ 0.88</div></div><div class="stat-box"><div class="label">ALTE.BURT</div><div class="value" style="font-size:1.1rem">$39.51</div><div class="delta up">▲ 0.22</div></div><div class="stat-box"><div class="label">ERCOT.N</div><div class="value" style="font-size:1.1rem">$48.32</div><div class="delta up">▲ 2.14</div></div><div class="stat-box"><div class="label">SPP.NORTH</div><div class="value" style="font-size:1.1rem">$35.70</div><div class="delta down">▼ 1.10</div></div><div class="stat-box"><div class="label">PJM.WESTH</div><div class="value" style="font-size:1.1rem">$50.12</div><div class="delta up">▲ 0.55</div></div></div></div>
+    </div>
+    <div class="page" id="page-poweropt">
+      <div class="page-head"><div class="eyebrow">Operations</div><h1>Power Optimization</h1><p>Dispatch, unit commitment, economic scheduling.</p></div>
+      <div class="tile-grid" style="grid-template-columns:repeat(auto-fill,minmax(200px,1fr))"><div class="tile" onclick="toast('Dispatch Optimizer')" style="aspect-ratio:auto;min-height:150px"><span class="tile-accent-line"></span><div class="tile-icon">▣</div><div class="tile-body"><h3>Dispatch Optimizer</h3><p>Optimize across thermal, storage, renewable.</p></div></div><div class="tile" onclick="toast('Unit Commitment')" style="aspect-ratio:auto;min-height:150px"><span class="tile-accent-line"></span><div class="tile-icon">▦</div><div class="tile-body"><h3>Unit Commitment</h3><p>Multi-period with ramp and min-up/down.</p></div></div><div class="tile" onclick="toast('Economic Scheduler')" style="aspect-ratio:auto;min-height:150px"><span class="tile-accent-line"></span><div class="tile-icon">▤</div><div class="tile-body"><h3>Economic Scheduler</h3><p>Market vs. self-schedule cost.</p></div></div></div>
+      <div class="panel"><div class="panel-title">24-Hour Dispatch Schedule</div><div class="controls"><select><option>Gas CT-1</option><option>Gas CC-2</option><option>Coal ST-1</option></select><select><option>ERCOT RT</option><option>MISO DA</option></select><button class="btn" onclick="toast('Optimized')">Optimize</button></div><div class="chart" style="height:170px"><svg viewBox="0 0 400 170" preserveAspectRatio="none"><g fill="#c9a227"><rect x="2" y="120" width="14" height="50"/><rect x="20" y="120" width="14" height="50" opacity="0.5"/><rect x="38" y="120" width="14" height="50" opacity="0.3"/><rect x="56" y="100" width="14" height="70"/><rect x="74" y="75" width="14" height="95"/><rect x="92" y="55" width="14" height="115"/><rect x="110" y="40" width="14" height="130"/><rect x="128" y="32" width="14" height="138"/><rect x="146" y="32" width="14" height="138"/><rect x="164" y="42" width="14" height="128"/><rect x="182" y="58" width="14" height="112"/><rect x="200" y="72" width="14" height="98"/><rect x="218" y="60" width="14" height="110"/><rect x="236" y="45" width="14" height="125"/><rect x="254" y="38" width="14" height="132"/><rect x="272" y="55" width="14" height="115"/><rect x="290" y="80" width="14" height="90"/><rect x="308" y="105" width="14" height="65" opacity="0.6"/><rect x="326" y="120" width="14" height="50" opacity="0.5"/><rect x="344" y="120" width="14" height="50" opacity="0.4"/></g><polyline points="0,50 400,50" stroke="#6b6b6b" stroke-width="1" stroke-dasharray="4,3"/></svg></div><div class="legend"><span class="gold">■ Dispatch MW</span><span style="color:var(--muted)">-- Price</span></div></div>
+    </div>
+    <div class="page" id="page-reports">
+      <div class="page-head"><div class="eyebrow">Output</div><h1>Reports</h1><p>Generate, schedule, and export.</p></div>
+      <div class="two-col"><div class="panel" style="margin-top:0"><div class="panel-title">Generate</div><label style="font-size:0.62rem;letter-spacing:0.1em;text-transform:uppercase;color:var(--muted);display:block;margin-bottom:0.4rem">Type</label><select style="width:100%;margin-bottom:0.9rem"><option>Daily PnL Summary</option><option>LMP Node Report</option><option>Renewable Generation</option><option>Options Back-Test</option><option>ICE Positions</option><option>Monthly Exec Summary</option></select><div style="display:grid;grid-template-columns:1fr 1fr;gap:0.5rem;margin-bottom:0.9rem"><input type="date" value="2025-01-01"><input type="date" value="2025-01-31"></div><div class="controls" style="margin-bottom:0.9rem"><button class="btn btn-ghost" style="flex:1">PDF</button><button class="btn" style="flex:1">Excel</button><button class="btn btn-ghost" style="flex:1">CSV</button></div><button class="btn" style="width:100%" onclick="toast('Report generated')">Generate Report</button></div><div class="panel" style="margin-top:0"><div class="panel-title">Recent</div><table><thead><tr><th>Report</th><th>Date</th><th>Fmt</th></tr></thead><tbody><tr><td>Daily PnL</td><td>Jan 15</td><td><span class="chip g">XLSX</span></td></tr><tr><td>LMP Node</td><td>Jan 14</td><td><span class="chip r">PDF</span></td></tr><tr><td>ICE Positions</td><td>Jan 13</td><td><span class="chip gold">CSV</span></td></tr><tr><td>Exec Summary</td><td>Jan 01</td><td><span class="chip r">PDF</span></td></tr></tbody></table></div></div>
+      <div class="panel"><div class="panel-title">Scheduled</div><table><thead><tr><th>Report</th><th>Frequency</th><th>Next Run</th><th>Status</th></tr></thead><tbody><tr><td>Daily PnL</td><td>Daily 7AM</td><td>Tomorrow 7:00</td><td><span class="chip g">Active</span></td></tr><tr><td>Exec Summary</td><td>Monthly</td><td>Feb 1</td><td><span class="chip g">Active</span></td></tr><tr><td>ICE Positions</td><td>Daily 5PM</td><td>Today 5:00</td><td><span class="chip gold">Paused</span></td></tr></tbody></table></div>
+    </div>
+  </main>
+</div>
+<div class="toast" id="toast"></div>
+<script>
+  const TILES=[
+    {id:'renewables',n:'01',icon:'◵',title:'Wind & Solar Forecaster',desc:'Generation forecasts by ISO and node.',stat:'14,822 MW'},
+    {id:'options',n:'02',icon:'◳',title:'Options Back-Tester',desc:'Build structures, hedge legs, test payoffs.',stat:'68% win'},
+    {id:'oati',n:'03',icon:'⇄',title:'OATI → YES Converter',desc:'Convert OATI/WTAG files to YES format.',stat:'1,244 rows'},
+    {id:'ice',n:'04',icon:'▤',title:'ICE Dashboard',desc:'Positions, PnL, and risk.',stat:'+$84.3k'},
+    {id:'lmp',n:'05',icon:'▦',title:'Node LMP Explorer',desc:'MISO · PJM · ERCOT · SPP profiles & DART.',stat:'$47.84'},
+    {id:'poweropt',n:'06',icon:'⚙',title:'Power Optimization',desc:'Dispatch, unit commitment, scheduling.',stat:'3 tools'},
+    {id:'reports',n:'07',icon:'▥',title:'Reports',desc:'Generate, schedule, and export.',stat:'4 recent'},
+  ];
+  const grid=document.getElementById('tileGrid');
+  TILES.forEach(t=>{
+    const el=document.createElement('div');
+    el.className='tile';el.tabIndex=0;el.setAttribute('role','button');
+    el.onclick=()=>openPage(t.id);
+    el.onkeydown=e=>{if(e.key==='Enter'||e.key===' '){e.preventDefault();openPage(t.id);}};
+    el.innerHTML=`<span class="tile-accent-line"></span><div style="display:flex;justify-content:space-between;align-items:flex-start"><div class="tile-icon">${t.icon}</div><div class="tile-num">${t.n}</div></div><div class="tile-body"><h3>${t.title}</h3><p>${t.desc}</p></div><div class="tile-foot"><span class="tile-stat">${t.stat}</span><span class="tile-arrow">→</span></div>`;
+    grid.appendChild(el);
+  });
+  function openPage(id){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-'+id).classList.add('active');document.getElementById('backBtn').style.display='inline-block';window.scrollTo(0,0);}
+  function goHome(){document.querySelectorAll('.page').forEach(p=>p.classList.remove('active'));document.getElementById('page-home').classList.add('active');document.getElementById('backBtn').style.display='none';window.scrollTo(0,0);}
+  function login(){playSound();document.getElementById('login').style.display='none';document.getElementById('app').style.display='block';toast('Welcome back, Justin');}
+  document.addEventListener('keydown',e=>{if(e.key==='Enter'&&document.getElementById('login').style.display!=='none')login();});
+  function playSound(){try{const ctx=new(window.AudioContext||window.webkitAudioContext)();const notes=[392,523,659,784];let t=ctx.currentTime;notes.forEach(f=>{const o=ctx.createOscillator(),g=ctx.createGain();o.connect(g);g.connect(ctx.destination);o.type='sine';o.frequency.setValueAtTime(f,t);g.gain.setValueAtTime(0.12,t);g.gain.exponentialRampToValueAtTime(0.001,t+0.16);o.start(t);o.stop(t+0.16);t+=0.1;});}catch(e){}}
+  function legHTML(type,strike){return `<div class="leg-row" style="display:flex;gap:0.4rem;margin-bottom:0.5rem;background:#000;border:1px solid var(--border);padding:0.6rem"><select style="flex:1.4"><option>${type}</option><option>Call</option><option>Put</option><option>Swap</option><option>Physical</option></select><select style="flex:1"><option>Long</option><option>Short</option></select><input type="number" value="${strike}" style="width:70px" title="Strike"><input type="number" value="100" style="width:70px" title="Vol"><button class="btn btn-ghost" onclick="this.parentNode.remove()">✕</button></div>`;}
+  document.getElementById('legs').innerHTML=legHTML('Call',45)+legHTML('Put',38);
+  function addLeg(){document.getElementById('legs').insertAdjacentHTML('beforeend',legHTML('Call',50));}
+  function dropFile(){document.getElementById('drop').innerHTML='<div style="font-size:1.6rem;margin-bottom:0.4rem">✓</div><div style="font-size:0.82rem;color:var(--accent)">OATI_2025_Q1.xml loaded</div>';}
+  function toast(msg){const t=document.getElementById('toast');t.textContent='› '+msg;t.style.display='block';clearTimeout(t._h);t._h=setTimeout(()=>t.style.display='none',2500);}
+  function clock(){document.getElementById('clock').textContent=new Date().toLocaleTimeString('en-US',{hour12:false});}
+  setInterval(clock,1000);clock();
+</script>
+</body>
+</html>
